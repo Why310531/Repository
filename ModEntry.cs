@@ -20,13 +20,18 @@ namespace AIAutoPlayer
 
         public override void Entry(IModHelper helper)
         {
-            Monitor.Log("AI Auto Player loaded. F6 = AI, F7 = Move test.", LogLevel.Info);
+            Monitor.Log(
+                "AI Auto Player loaded. F6 = AI, F7 = Move test.",
+                LogLevel.Info
+            );
 
             helper.Events.Input.ButtonPressed += OnButtonPressed;
             helper.Events.GameLoop.OneSecondUpdateTicked += OnUpdate;
         }
 
-        private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+        private void OnButtonPressed(
+            object? sender,
+            ButtonPressedEventArgs e)
         {
             if (!Context.IsWorldReady)
                 return;
@@ -57,7 +62,9 @@ namespace AIAutoPlayer
             }
         }
 
-        private void OnUpdate(object? sender, OneSecondUpdateTickedEventArgs e)
+        private void OnUpdate(
+            object? sender,
+            OneSecondUpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady || !autoEnabled)
                 return;
@@ -72,7 +79,10 @@ namespace AIAutoPlayer
             string mainTask = planner.Think();
             string farmTask = farmingAI.GetNextTask();
 
-            cropMemory.Update(farmingAI.GetKnownCrops());
+            cropMemory.Update(
+                farmingAI.GetKnownCrops(),
+                farmingAI.GetCropPositions()
+            );
 
             string selectedTask = mainTask;
 
@@ -86,7 +96,10 @@ namespace AIAutoPlayer
             if (selectedTask != lastTask)
             {
                 lastTask = selectedTask;
-                Monitor.Log("AI CURRENT TASK: " + selectedTask, LogLevel.Info);
+                Monitor.Log(
+                    "AI CURRENT TASK: " + selectedTask,
+                    LogLevel.Info
+                );
             }
 
             string cropSummary = "";
@@ -96,14 +109,15 @@ namespace AIAutoPlayer
                 cropSummary += pair.Key + " x" + pair.Value + ", ";
             }
 
+            cropSummary += "Positions: " +
+                cropMemory.GetPositions().Count;
+
             if (cropSummary != lastCropSummary)
             {
                 lastCropSummary = cropSummary;
 
                 Monitor.Log(
-                    cropSummary == ""
-                        ? "AI CROP MEMORY: No crops detected."
-                        : "AI CROP MEMORY: " + cropSummary,
+                    "AI CROP MEMORY: " + cropSummary,
                     LogLevel.Info
                 );
             }
