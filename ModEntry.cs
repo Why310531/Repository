@@ -1,5 +1,6 @@
 
 using System;
+using System.Reflection;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -8,76 +9,85 @@ namespace AIAutoPlayer
 {
     public class ModEntry : Mod
     {
+        private IModHelper modHelper = null!;
+        private MethodInfo? pressMethod;
         private bool autoEnabled = false;
-        private bool inputSupported = false;
-        private int timer = 0;
+        private int testTicks = 0;
 
         public override void Entry(IModHelper helper)
         {
-            Monitor.Log("AI Brain v3 loaded!", LogLevel.Info);
+            modHelper = helper;
 
-            var pressMethod = helper.Input.GetType().GetMethod(
+            pressMethod = helper.Input.GetType().GetMethod(
                 "Press",
                 new[] { typeof(SButton) }
             );
 
-            inputSupported = pressMethod != null;
-
-            Monitor.Log(
-                inputSupported
-                    ? "AI CONTROL: Input simulation available."
-                    : "AI CONTROL: Input simulation unavailable in this SMAPI version.",
-                LogLevel.Info
-            );
+            Monitor.Log("AI Movement Test loaded.", LogLevel.Info);
 
             helper.Events.Input.ButtonPressed += OnButtonPressed;
-            helper.Events.GameLoop.OneSecondUpdateTicked += OnUpdate;
+            helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         }
 
-        private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+        private void OnButtonPressed(
+            object? sender,
+            ButtonPressedEventArgs e)
         {
-            if (!Context.IsWorldReady || e.Button != SButton.F6)
+            if (!Context.IsWorldReady)
                 return;
 
-            autoEnabled = !autoEnabled;
-            timer = 0;
-
-            Monitor.Log(
-                autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
-                LogLevel.Info
-            );
-
-            if (autoEnabled && !inputSupported)
+            if (e.Button == SButton.F6)
             {
+                autoEnabled = !autoEnabled;
+                testTicks = 0;
+
                 Monitor.Log(
-                    "AI: Cannot control movement through the current input API.",
-                    LogLevel.Warn
+                    autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
+                    LogLevel.Info
                 );
+            }
+
+            if (e.Button == SButton.F7 && autoEnabled)
+            {
+                if (pressMethod == null)
+                {
+                    Monitor.Log("Movement API unavailable.", LogLevel.Warn);
+                    return;
+                }
+
+                testTicks = 60;
+                Monitor.Log("MOVEMENT TEST: START", LogLevel.Info);
             }
         }
 
-        private void OnUpdate(
+        private void OnUpdateTicked(
             object? sender,
-            OneSecondUpdateTickedEventArgs e)
+            UpdateTickedEventArgs e)
         {
-            if (!Context.IsWorldReady || !autoEnabled)
+            if (testTicks <= 0 || !Context.IsWorldReady)
                 return;
 
-            timer++;
+            try
+            {
+                pressMethod!.Invoke(
+                    modHelper.Input,
+                    new object[] { SButton.D }
+                );
 
-            if (timer < 10)
-                return;
+                testTicks--;
 
-            timer = 0;
+                if (testTicks == 0)
+                    Monitor.Log("MOVEMENT TEST: FINISHED", LogLevel.Info);
+            }
+            catch (Exception ex)
+            {
+                testTicks = 0;
 
-            var player = Game1.player;
-
-            Monitor.Log(
-                $"AI STATUS: {Game1.currentSeason} " +
-                $"{Game1.dayOfMonth} | Time {Game1.timeOfDay} | " +
-                $"Energy {player.Stamina:0}/{player.MaxStamina:0}",
-                LogLevel.Info
-            );
+                Monitor.Log(
+                    "MOVEMENT TEST ERROR: " + ex.Message,
+                    LogLevel.Error
+                );
+            }
         }
     }
 }
