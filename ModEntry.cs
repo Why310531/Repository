@@ -13,39 +13,51 @@ namespace AIAutoPlayer
         private TaskPlanner planner = new TaskPlanner();
         private FarmingAI farmingAI = new FarmingAI();
         private CropMemory cropMemory = new CropMemory();
+        private MovementTester movementTester = new MovementTester();
 
         private string lastTask = "";
         private string lastCropSummary = "";
 
         public override void Entry(IModHelper helper)
         {
-            Monitor.Log("AI Auto Player loaded. Press F6 to toggle.", LogLevel.Info);
+            Monitor.Log("AI Auto Player loaded. F6 = AI, F7 = Move test.", LogLevel.Info);
 
             helper.Events.Input.ButtonPressed += OnButtonPressed;
             helper.Events.GameLoop.OneSecondUpdateTicked += OnUpdate;
         }
 
-        private void OnButtonPressed(
-            object? sender,
-            ButtonPressedEventArgs e)
+        private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
         {
-            if (!Context.IsWorldReady || e.Button != SButton.F6)
+            if (!Context.IsWorldReady)
                 return;
 
-            autoEnabled = !autoEnabled;
-            timer = 0;
-            lastTask = "";
-            lastCropSummary = "";
+            if (e.Button == SButton.F6)
+            {
+                autoEnabled = !autoEnabled;
+                timer = 0;
+                lastTask = "";
+                lastCropSummary = "";
 
-            Monitor.Log(
-                autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
-                LogLevel.Info
-            );
+                Monitor.Log(
+                    autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
+                    LogLevel.Info
+                );
+            }
+
+            if (e.Button == SButton.F7)
+            {
+                bool result = movementTester.TryMoveRight();
+
+                Monitor.Log(
+                    result
+                        ? "MOVE TEST: PATH REQUESTED"
+                        : "MOVE TEST: FAILED",
+                    LogLevel.Info
+                );
+            }
         }
 
-        private void OnUpdate(
-            object? sender,
-            OneSecondUpdateTickedEventArgs e)
+        private void OnUpdate(object? sender, OneSecondUpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady || !autoEnabled)
                 return;
@@ -88,10 +100,12 @@ namespace AIAutoPlayer
             {
                 lastCropSummary = cropSummary;
 
-                if (cropSummary != "")
-                    Monitor.Log("AI CROP MEMORY: " + cropSummary, LogLevel.Info);
-                else
-                    Monitor.Log("AI CROP MEMORY: No crops detected.", LogLevel.Info);
+                Monitor.Log(
+                    cropSummary == ""
+                        ? "AI CROP MEMORY: No crops detected."
+                        : "AI CROP MEMORY: " + cropSummary,
+                    LogLevel.Info
+                );
             }
         }
     }
