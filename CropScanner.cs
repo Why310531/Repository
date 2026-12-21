@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using StardewValley;
+using StardewValley.TerrainFeatures;
 
 namespace AIAutoPlayer
 {
@@ -15,8 +16,7 @@ namespace AIAutoPlayer
 
             foreach (var feature in Game1.currentLocation.terrainFeatures.Values)
             {
-                if (feature is StardewValley.TerrainFeatures.HoeDirt dirt
-                    && dirt.crop != null)
+                if (feature is HoeDirt dirt && dirt.crop != null)
                 {
                     count++;
                 }
@@ -34,7 +34,7 @@ namespace AIAutoPlayer
 
             foreach (var feature in Game1.currentLocation.terrainFeatures.Values)
             {
-                if (feature is StardewValley.TerrainFeatures.HoeDirt dirt
+                if (feature is HoeDirt dirt
                     && dirt.crop != null
                     && dirt.crop.fullyGrown.Value)
                 {
@@ -45,23 +45,29 @@ namespace AIAutoPlayer
             return count;
         }
 
-        public List<string> GetCropNames()
+        public List<string> GetCropIds()
         {
-            List<string> names = new List<string>();
+            List<string> cropIds = new List<string>();
 
             if (Game1.currentLocation == null)
-                return names;
+                return cropIds;
 
             foreach (var feature in Game1.currentLocation.terrainFeatures.Values)
             {
-                if (feature is StardewValley.TerrainFeatures.HoeDirt dirt
-                    && dirt.crop != null)
+                if (feature is HoeDirt dirt && dirt.crop != null)
                 {
-                    names.Add(dirt.crop.GetData().Id);
+                    string cropId = dirt.crop.forageCrop.Value
+                        ? dirt.crop.whichForageCrop.Value
+                        : dirt.crop.netSeedIndex.Value;
+
+                    if (!string.IsNullOrEmpty(cropId))
+                    {
+                        cropIds.Add(cropId);
+                    }
                 }
             }
 
-            return names;
+            return cropIds;
         }
     }
 }
