@@ -5,6 +5,8 @@ namespace AIAutoPlayer
 {
     public class FarmingAI
     {
+        private CropScanner scanner = new CropScanner();
+
         public string GetNextTask()
         {
             var player = Game1.player;
@@ -18,11 +20,17 @@ namespace AIAutoPlayer
             if (energy < 0.20f)
                 return "Recover energy";
 
-            if (Game1.timeOfDay < 1000)
-                return "Check crops and farm";
+            int ready = scanner.CountReadyCrops();
+            int total = scanner.CountCrops();
 
-            if (Game1.timeOfDay < 1200)
-                return "Water crops";
+            if (ready > 0)
+                return "Harvest ready crops: " + ready;
+
+            if (total > 0)
+                return "Check crops: " + total;
+
+            if (Game1.timeOfDay < 1000)
+                return "Check farm";
 
             if (Game1.timeOfDay < 1600)
                 return "Collect resources";
