@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using StardewValley;
 
 namespace AIAutoPlayer
@@ -45,6 +46,11 @@ namespace AIAutoPlayer
         public List<string> GetKnownCrops()
         {
             return scanner.GetCropIds();
+        }
+
+        public List<Point> GetCropPositions()
+        {
+            return scanner.GetCropPositions();
         }
     }
 }
