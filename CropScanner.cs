@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using StardewValley;
 using StardewValley.TerrainFeatures;
 
@@ -64,6 +65,22 @@ namespace AIAutoPlayer
             }
 
             return cropIds;
+        }
+
+        public List<Point> GetCropPositions()
+        {
+            List<Point> positions = new List<Point>();
+
+            if (Game1.currentLocation == null)
+                return positions;
+
+            foreach (var pair in Game1.currentLocation.terrainFeatures.Pairs)
+            {
+                if (pair.Value is HoeDirt dirt && dirt.crop != null)
+                    positions.Add(pair.Key);
+            }
+
+            return positions;
         }
     }
 }
