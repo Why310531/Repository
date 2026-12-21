@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using StardewValley;
 
 namespace AIAutoPlayer
@@ -39,6 +40,11 @@ namespace AIAutoPlayer
                 return "Finish farm work";
 
             return "Return home";
+        }
+
+        public List<string> GetKnownCrops()
+        {
+            return scanner.GetCropIds();
         }
     }
 }
