@@ -1,6 +1,4 @@
 
-using System;
-using System.Reflection;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -9,85 +7,50 @@ namespace AIAutoPlayer
 {
     public class ModEntry : Mod
     {
-        private IModHelper modHelper = null!;
-        private MethodInfo? pressMethod;
         private bool autoEnabled = false;
-        private int testTicks = 0;
+        private int timer = 0;
 
         public override void Entry(IModHelper helper)
         {
-            modHelper = helper;
-
-            pressMethod = helper.Input.GetType().GetMethod(
-                "Press",
-                new[] { typeof(SButton) }
-            );
-
-            Monitor.Log("AI Movement Test loaded.", LogLevel.Info);
+            Monitor.Log("AI Auto Player loaded. Press F6 to toggle.", LogLevel.Info);
 
             helper.Events.Input.ButtonPressed += OnButtonPressed;
-            helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
+            helper.Events.GameLoop.OneSecondUpdateTicked += OnUpdate;
         }
 
-        private void OnButtonPressed(
-            object? sender,
-            ButtonPressedEventArgs e)
+        private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
         {
-            if (!Context.IsWorldReady)
+            if (!Context.IsWorldReady || e.Button != SButton.F6)
                 return;
 
-            if (e.Button == SButton.F6)
-            {
-                autoEnabled = !autoEnabled;
-                testTicks = 0;
+            autoEnabled = !autoEnabled;
+            timer = 0;
 
-                Monitor.Log(
-                    autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
-                    LogLevel.Info
-                );
-            }
-
-            if (e.Button == SButton.F7 && autoEnabled)
-            {
-                if (pressMethod == null)
-                {
-                    Monitor.Log("Movement API unavailable.", LogLevel.Warn);
-                    return;
-                }
-
-                testTicks = 60;
-                Monitor.Log("MOVEMENT TEST: START", LogLevel.Info);
-            }
+            Monitor.Log(
+                autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
+                LogLevel.Info
+            );
         }
 
-        private void OnUpdateTicked(
-            object? sender,
-            UpdateTickedEventArgs e)
+        private void OnUpdate(object? sender, OneSecondUpdateTickedEventArgs e)
         {
-            if (testTicks <= 0 || !Context.IsWorldReady)
+            if (!Context.IsWorldReady || !autoEnabled)
                 return;
 
-            try
-            {
-                pressMethod!.Invoke(
-                    modHelper.Input,
-                    new object[] { SButton.D }
-                );
+            timer++;
 
-                testTicks--;
+            if (timer < 10)
+                return;
 
-                if (testTicks == 0)
-                    Monitor.Log("MOVEMENT TEST: FINISHED", LogLevel.Info);
-            }
-            catch (Exception ex)
-            {
-                testTicks = 0;
+            timer = 0;
 
-                Monitor.Log(
-                    "MOVEMENT TEST ERROR: " + ex.Message,
-                    LogLevel.Error
-                );
-            }
+            var player = Game1.player;
+
+            Monitor.Log(
+                $"AI ACTIVE | {Game1.currentSeason} {Game1.dayOfMonth} | " +
+                $"Time: {Game1.timeOfDay} | Energy: {player.Stamina:0}",
+                LogLevel.Info
+            );
         }
     }
 }
