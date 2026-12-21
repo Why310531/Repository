@@ -9,7 +9,10 @@ namespace AIAutoPlayer
     {
         private bool autoEnabled = false;
         private int timer = 0;
+
         private TaskPlanner planner = new TaskPlanner();
+        private FarmingAI farmingAI = new FarmingAI();
+
         private string lastTask = "";
 
         public override void Entry(IModHelper helper)
@@ -20,7 +23,9 @@ namespace AIAutoPlayer
             helper.Events.GameLoop.OneSecondUpdateTicked += OnUpdate;
         }
 
-        private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
+        private void OnButtonPressed(
+            object? sender,
+            ButtonPressedEventArgs e)
         {
             if (!Context.IsWorldReady || e.Button != SButton.F6)
                 return;
@@ -35,7 +40,9 @@ namespace AIAutoPlayer
             );
         }
 
-        private void OnUpdate(object? sender, OneSecondUpdateTickedEventArgs e)
+        private void OnUpdate(
+            object? sender,
+            OneSecondUpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady || !autoEnabled)
                 return;
@@ -47,14 +54,24 @@ namespace AIAutoPlayer
 
             timer = 0;
 
-            string task = planner.Think();
+            string mainTask = planner.Think();
+            string farmTask = farmingAI.GetNextTask();
 
-            if (task != lastTask)
+            string selectedTask = mainTask;
+
+            if (mainTask == "Morning farm routine" ||
+                mainTask == "Choose main daily activity" ||
+                mainTask == "Finish daily tasks")
             {
-                lastTask = task;
+                selectedTask = farmTask;
+            }
+
+            if (selectedTask != lastTask)
+            {
+                lastTask = selectedTask;
 
                 Monitor.Log(
-                    "AI CURRENT TASK: " + task,
+                    "AI CURRENT TASK: " + selectedTask,
                     LogLevel.Info
                 );
             }
