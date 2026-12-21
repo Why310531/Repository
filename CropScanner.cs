@@ -35,38 +35,35 @@ namespace AIAutoPlayer
                 if (feature is HoeDirt dirt
                     && dirt.crop != null
                     && dirt.crop.fullyGrown.Value)
+                {
                     count++;
+                }
             }
 
             return count;
         }
 
-        public List<string> GetCropNames()
+        public List<string> GetCropIds()
         {
-            List<string> names = new List<string>();
+            List<string> cropIds = new List<string>();
 
             if (Game1.currentLocation == null)
-                return names;
+                return cropIds;
 
             foreach (var feature in Game1.currentLocation.terrainFeatures.Values)
             {
                 if (feature is HoeDirt dirt && dirt.crop != null)
                 {
-                    string seedId = dirt.crop.netSeedIndex.Value;
+                    string cropId = dirt.crop.forageCrop.Value
+                        ? dirt.crop.whichForageCrop.Value
+                        : dirt.crop.netSeedIndex.Value;
 
-                    if (Game1.objectInformation != null
-                        && Game1.objectInformation.ContainsKey(seedId))
-                    {
-                        names.Add(Game1.objectInformation[seedId].Name);
-                    }
-                    else
-                    {
-                        names.Add("Unknown crop: " + seedId);
-                    }
+                    if (!string.IsNullOrEmpty(cropId))
+                        cropIds.Add(cropId);
                 }
             }
 
-            return names;
+            return cropIds;
         }
     }
 }
