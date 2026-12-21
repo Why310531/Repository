@@ -15,13 +15,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
+
+      - name: Add Stardew reference assemblies
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-reference-assemblies@v1
 
       - name: Build mod
         run: dotnet build AIAutoPlayer.csproj -c Release
@@ -31,4 +34,3 @@ jobs:
         with:
           name: AIAutoPlayer
           path: bin/Release/net6.0/AIAutoPlayer.dll
-
