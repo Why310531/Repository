@@ -57,7 +57,7 @@ namespace AIAutoPlayer
                 if (feature is StardewValley.TerrainFeatures.HoeDirt dirt
                     && dirt.crop != null)
                 {
-                    names.Add(dirt.crop.GetData().Name);
+                    names.Add(dirt.crop.GetData().Id);
                 }
             }
 
