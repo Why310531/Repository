@@ -32,9 +32,9 @@ namespace AIAutoPlayer
 
             foreach (var feature in Game1.currentLocation.terrainFeatures.Values)
             {
-                if (feature is HoeDirt dirt
-                    && dirt.crop != null
-                    && dirt.crop.fullyGrown.Value)
+                if (feature is HoeDirt dirt &&
+                    dirt.crop != null &&
+                    dirt.crop.fullyGrown.Value)
                 {
                     count++;
                 }
