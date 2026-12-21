@@ -7,58 +7,84 @@ namespace AIAutoPlayer
 {
     public class ModEntry : Mod
     {
-        private int secondsSinceLastReport = 0;
+        private int secondsSinceLastThink = 0;
+        private string lastDecision = "";
 
         public override void Entry(IModHelper helper)
         {
-            Monitor.Log(
-                "AI Auto Player has loaded!",
-                LogLevel.Info
-            );
+            Monitor.Log("AI Brain v1 loaded!", LogLevel.Info);
 
             helper.Events.GameLoop.DayStarted += OnDayStarted;
-
             helper.Events.GameLoop.OneSecondUpdateTicked += OnOneSecondUpdateTicked;
         }
 
-        private void OnDayStarted(
-            object? sender,
-            DayStartedEventArgs e
-        )
+        private void OnDayStarted(object? sender, DayStartedEventArgs e)
         {
-            secondsSinceLastReport = 0;
+            secondsSinceLastThink = 0;
+            lastDecision = "";
 
-            Monitor.Log(
-                "AI: A new day has started. Planning activities...",
-                LogLevel.Info
-            );
+            Monitor.Log("AI: New day. Creating daily plan.", LogLevel.Info);
         }
 
         private void OnOneSecondUpdateTicked(
             object? sender,
-            OneSecondUpdateTickedEventArgs e
-        )
+            OneSecondUpdateTickedEventArgs e)
         {
             if (!Context.IsWorldReady)
                 return;
 
-            secondsSinceLastReport++;
+            secondsSinceLastThink++;
 
-            if (secondsSinceLastReport < 10)
+            if (secondsSinceLastThink < 10)
                 return;
 
-            secondsSinceLastReport = 0;
+            secondsSinceLastThink = 0;
 
             var player = Game1.player;
 
-            Monitor.Log(
-                $"AI STATUS | Season: {Game1.currentSeason} | " +
-                $"Day: {Game1.dayOfMonth} | " +
-                $"Time: {Game1.timeOfDay} | " +
-                $"Money: {player.Money}g | " +
-                $"Energy: {player.Stamina:0}/{player.MaxStamina:0}",
-                LogLevel.Info
+            string decision = Think(
+                player.Stamina,
+                player.MaxStamina,
+                Game1.timeOfDay
             );
+
+            if (decision != lastDecision)
+            {
+                lastDecision = decision;
+
+                Monitor.Log(
+                    "AI BRAIN: " + decision,
+                    LogLevel.Info
+                );
+            }
+        }
+
+        private string Think(float stamina, float maxStamina, int time)
+        {
+            float energyPercent = stamina / Math.Max(1f, maxStamina);
+
+            // Priority 1: Prepare for sleep
+            if (time >= 2300)
+                return "BEDTIME: Prepare to sleep.";
+
+            // Priority 2: Finish the day
+            if (time >= 1900)
+                return "EVENING: Return to farm and organize inventory.";
+
+            // Priority 3: Protect energy
+            if (energyPercent <= 0.20f)
+                return "LOW ENERGY: Stop demanding work and recover.";
+
+            // Priority 4: Morning routine
+            if (time < 1000)
+                return "MORNING: Prioritize farm and animal care.";
+
+            // Priority 5: Main daytime work
+            if (time < 1600)
+                return "DAYTIME: Prioritize farming, fishing or resource gathering.";
+
+            // Priority 6: Afternoon
+            return "AFTERNOON: Finish tasks and prepare for evening.";
         }
     }
 }
