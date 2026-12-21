@@ -12,8 +12,10 @@ namespace AIAutoPlayer
 
         private TaskPlanner planner = new TaskPlanner();
         private FarmingAI farmingAI = new FarmingAI();
+        private CropMemory cropMemory = new CropMemory();
 
         private string lastTask = "";
+        private string lastCropSummary = "";
 
         public override void Entry(IModHelper helper)
         {
@@ -33,6 +35,7 @@ namespace AIAutoPlayer
             autoEnabled = !autoEnabled;
             timer = 0;
             lastTask = "";
+            lastCropSummary = "";
 
             Monitor.Log(
                 autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
@@ -57,6 +60,8 @@ namespace AIAutoPlayer
             string mainTask = planner.Think();
             string farmTask = farmingAI.GetNextTask();
 
+            cropMemory.Update(farmingAI.GetKnownCrops());
+
             string selectedTask = mainTask;
 
             if (mainTask == "Morning farm routine" ||
@@ -69,11 +74,24 @@ namespace AIAutoPlayer
             if (selectedTask != lastTask)
             {
                 lastTask = selectedTask;
+                Monitor.Log("AI CURRENT TASK: " + selectedTask, LogLevel.Info);
+            }
 
-                Monitor.Log(
-                    "AI CURRENT TASK: " + selectedTask,
-                    LogLevel.Info
-                );
+            string cropSummary = "";
+
+            foreach (var pair in cropMemory.GetAll())
+            {
+                cropSummary += pair.Key + " x" + pair.Value + ", ";
+            }
+
+            if (cropSummary != lastCropSummary)
+            {
+                lastCropSummary = cropSummary;
+
+                if (cropSummary != "")
+                    Monitor.Log("AI CROP MEMORY: " + cropSummary, LogLevel.Info);
+                else
+                    Monitor.Log("AI CROP MEMORY: No crops detected.", LogLevel.Info);
             }
         }
     }
