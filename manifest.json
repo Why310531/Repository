@@ -1,0 +1,9 @@
+
+{
+  "Name": "AI Auto Player",
+  "Author": "OpenAI",
+  "Version": "1.0.0",
+  "Description": "Automatic gameplay assistant for Stardew Valley.",
+  "UniqueID": "OpenAI.AIAutoPlayer",
+  "EntryDll": "AIAutoPlayer.dll"
+}
