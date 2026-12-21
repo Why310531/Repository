@@ -9,6 +9,8 @@ namespace AIAutoPlayer
     {
         private bool autoEnabled = false;
         private int timer = 0;
+        private TaskPlanner planner = new TaskPlanner();
+        private string lastTask = "";
 
         public override void Entry(IModHelper helper)
         {
@@ -25,6 +27,7 @@ namespace AIAutoPlayer
 
             autoEnabled = !autoEnabled;
             timer = 0;
+            lastTask = "";
 
             Monitor.Log(
                 autoEnabled ? "AUTO PLAY: ON" : "AUTO PLAY: OFF",
@@ -44,13 +47,17 @@ namespace AIAutoPlayer
 
             timer = 0;
 
-            var player = Game1.player;
+            string task = planner.Think();
 
-            Monitor.Log(
-                $"AI ACTIVE | {Game1.currentSeason} {Game1.dayOfMonth} | " +
-                $"Time: {Game1.timeOfDay} | Energy: {player.Stamina:0}",
-                LogLevel.Info
-            );
+            if (task != lastTask)
+            {
+                lastTask = task;
+
+                Monitor.Log(
+                    "AI CURRENT TASK: " + task,
+                    LogLevel.Info
+                );
+            }
         }
     }
 }
